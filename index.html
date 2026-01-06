@@ -1,0 +1,592 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>East Pointe | Lakeside Cabins</title>
+    
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;0,700;1,400&family=Montserrat:wght@300;400;500;600&display=swap" rel="stylesheet">
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <!-- Tailwind Config -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        brand: {
+                            dark: '#1a2e1a', // Deep forest green
+                            primary: '#2d4a2d', // Lighter forest
+                            accent: '#cfa76e', // Gold/Wood
+                            light: '#f4f1ea', // Off-white/Paper
+                            water: '#4a6fa5', // Muted blue
+                        }
+                    },
+                    fontFamily: {
+                        serif: ['"Cormorant Garamond"', 'serif'],
+                        sans: ['"Montserrat"', 'sans-serif'],
+                    },
+                    backgroundImage: {
+                        'hero-pattern': "linear-gradient(to bottom, rgba(26,46,26,0.4), rgba(26,46,26,0.7)), url('https://images.unsplash.com/photo-1476514525535-07fb3b4ae5f1?ixlib=rb-4.0.3&auto=format&fit=crop&w=2070&q=80')",
+                        'wood-texture': "url('https://www.transparenttextures.com/patterns/wood-pattern.png')",
+                    }
+                }
+            }
+        }
+    </script>
+
+    <!-- Custom CSS -->
+    <style>
+        body {
+            background-color: #f4f1ea;
+            color: #1a2e1a;
+            overflow-x: hidden;
+        }
+        
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f4f1ea; 
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #2d4a2d; 
+        }
+
+        .text-shadow {
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .clip-image {
+            clip-path: polygon(0 0, 100% 0, 100% 85%, 0 100%);
+        }
+
+        /* Navigation underline animation */
+        .nav-link {
+            position: relative;
+        }
+        .nav-link::after {
+            content: '';
+            position: absolute;
+            width: 0;
+            height: 1px;
+            bottom: -2px;
+            left: 0;
+            background-color: #cfa76e;
+            transition: width 0.3s ease;
+        }
+        .nav-link:hover::after {
+            width: 100%;
+        }
+
+        /* Loading Screen */
+        #loader {
+            position: fixed;
+            inset: 0;
+            background: #1a2e1a;
+            z-index: 9999;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            transition: opacity 0.5s ease;
+        }
+        
+        .cabin-card:hover .cabin-overlay {
+            opacity: 1;
+        }
+        
+        .cabin-overlay {
+            opacity: 0;
+            transition: opacity 0.4s ease;
+        }
+    </style>
+</head>
+<body class="antialiased">
+
+    <!-- Loading Screen -->
+    <div id="loader">
+        <div class="text-center text-brand-light">
+            <h1 class="font-serif text-4xl italic mb-2 tracking-widest">East Pointe</h1>
+            <p class="font-sans text-xs uppercase tracking-[0.3em] text-brand-accent">Loading Escape...</p>
+        </div>
+    </div>
+
+    <!-- Navigation -->
+    <nav id="navbar" class="fixed w-full z-50 transition-all duration-300 py-6 text-white bg-transparent">
+        <div class="container mx-auto px-6 flex justify-between items-center">
+            <a href="#" class="font-serif text-2xl md:text-3xl font-bold tracking-wider text-white z-50 relative">
+                East <span class="text-brand-accent">Pointe</span>
+            </a>
+
+            <!-- Desktop Menu -->
+            <div class="hidden lg:flex space-x-8 font-sans text-xs uppercase tracking-widest font-medium">
+                <a href="#home" class="nav-link hover:text-brand-accent transition-colors">East Pointe</a>
+                <a href="#collection" class="nav-link hover:text-brand-accent transition-colors">Cabin Collection</a>
+                <a href="#comfort" class="nav-link hover:text-brand-accent transition-colors">Comfort</a>
+                <a href="#gather" class="nav-link hover:text-brand-accent transition-colors">Gather</a>
+                <a href="#beyond" class="nav-link hover:text-brand-accent transition-colors">Beyond</a>
+                <a href="#family" class="bg-brand-accent text-brand-dark px-5 py-2 hover:bg-white transition-colors duration-300">Become Family</a>
+            </div>
+
+            <!-- Mobile Menu Button -->
+            <button id="mobile-menu-btn" class="lg:hidden text-white focus:outline-none z-50 relative">
+                <i data-lucide="menu" class="w-8 h-8"></i>
+            </button>
+        </div>
+
+        <!-- Mobile Menu Overlay -->
+        <div id="mobile-menu" class="fixed inset-0 bg-brand-dark/95 backdrop-blur-md transform translate-x-full transition-transform duration-300 flex flex-col justify-center items-center space-y-8 lg:hidden z-40">
+            <a href="#home" class="mobile-link font-serif text-3xl text-brand-light hover:text-brand-accent italic">East Pointe</a>
+            <a href="#collection" class="mobile-link font-serif text-3xl text-brand-light hover:text-brand-accent italic">Cabin Collection</a>
+            <a href="#comfort" class="mobile-link font-serif text-3xl text-brand-light hover:text-brand-accent italic">Comfort & Convenience</a>
+            <a href="#gather" class="mobile-link font-serif text-3xl text-brand-light hover:text-brand-accent italic">Gather & Connect</a>
+            <a href="#beyond" class="mobile-link font-serif text-3xl text-brand-light hover:text-brand-accent italic">Beyond the Cabin</a>
+            <a href="#family" class="mobile-link font-serif text-3xl text-brand-accent hover:text-white italic">Become Family</a>
+        </div>
+    </nav>
+
+    <!-- SECTION 1: HERO (East Pointe Page Content) -->
+    <section id="home" class="relative h-screen min-h-[700px] flex items-center justify-center bg-hero-pattern bg-cover bg-center bg-fixed bg-no-repeat overflow-hidden">
+        <div class="absolute inset-0 bg-gradient-to-b from-black/30 via-transparent to-brand-dark/20"></div>
+        
+        <div class="container mx-auto px-6 text-center relative z-10 text-white">
+            <p class="hero-anim font-sans text-sm md:text-base uppercase tracking-[0.4em] mb-4 text-brand-accent">Welcome to</p>
+            <h1 class="hero-anim font-serif text-6xl md:text-8xl lg:text-9xl mb-6 italic font-light">East Pointe</h1>
+            <div class="h-px w-24 bg-brand-accent mx-auto mb-6 hero-anim"></div>
+            <p class="hero-anim font-sans text-lg md:text-xl font-light tracking-wide max-w-2xl mx-auto mb-10">
+                We're Glad You're Here
+            </p>
+            <div class="hero-anim">
+                <a href="#intro" class="inline-block border border-white/30 px-8 py-3 font-sans text-xs uppercase tracking-widest hover:bg-white hover:text-brand-dark transition-all duration-300">
+                    Start Your Journey
+                </a>
+            </div>
+        </div>
+
+        <!-- Scroll Indicator -->
+        <div class="absolute bottom-10 left-1/2 transform -translate-x-1/2 animate-bounce text-white/70">
+            <i data-lucide="chevron-down" class="w-8 h-8"></i>
+        </div>
+    </section>
+
+    <!-- SECTION: INTRO -->
+    <section id="intro" class="py-24 bg-brand-light relative">
+        <div class="container mx-auto px-6">
+            <div class="flex flex-col lg:flex-row items-center gap-16">
+                <div class="lg:w-1/2 intro-text opacity-0">
+                    <h2 class="font-serif text-5xl md:text-6xl text-brand-dark mb-8 leading-tight">
+                        Discover your perfect <span class="italic text-brand-accent">lake escape</span>
+                    </h2>
+                    <p class="font-sans text-gray-600 leading-relaxed mb-6 text-lg">
+                        At East Pointe, every cabin opens the door to Lake Lafayette's endless possibilities. Whether you're seeking a romantic cottage for two or a grand lakefront cabin for the whole clan, your adventure begins the moment you arrive.
+                    </p>
+                    <p class="font-sans text-gray-600 leading-relaxed mb-8 text-lg">
+                        Experience the beauty of the lake with our cozy cabins designed for relaxation and adventure alike. Perfect for families and nature lovers, create timeless memories with us.
+                    </p>
+                    
+                    <div class="flex items-center gap-4">
+                        <div class="w-12 h-12 rounded-full border border-brand-dark flex items-center justify-center text-brand-dark">
+                            <i data-lucide="anchor" class="w-5 h-5"></i>
+                        </div>
+                        <div>
+                            <p class="font-serif text-xl italic text-brand-dark">Rustic Elegance</p>
+                            <p class="text-xs uppercase tracking-widest text-gray-500">Since 1998</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="lg:w-1/2 relative intro-image opacity-0 translate-y-10">
+                    <div class="absolute -top-4 -left-4 w-full h-full border-2 border-brand-accent/30 z-0"></div>
+                    <img src="https://images.unsplash.com/photo-1449156493391-d2cfa28e468b?ixlib=rb-4.0.3&auto=format&fit=crop&w=1000&q=80" alt="Cabin Interior" class="relative z-10 w-full shadow-2xl clip-image object-cover h-[500px]">
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- SECTION 2: CABIN COLLECTION -->
+    <section id="collection" class="py-24 bg-brand-dark text-brand-light">
+        <div class="container mx-auto px-6">
+            <div class="text-center mb-16 section-header">
+                <p class="font-sans text-xs uppercase tracking-[0.3em] text-brand-accent mb-3">Stay With Us</p>
+                <h2 class="font-serif text-5xl md:text-6xl">Cabin Collection</h2>
+            </div>
+
+            <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
+                <!-- Cabin 1 -->
+                <div class="cabin-card group relative overflow-hidden cursor-pointer h-[500px] bg-gray-900">
+                    <img src="https://images.unsplash.com/photo-1510798831971-661eb04b3739?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80" alt="The Lakeside Manor" class="absolute inset-0 w-full h-full object-cover transition-transform duration-700 group-hover:scale-110 opacity-80">
+                    <div class="absolute inset-0 bg-gradient-to-t from-black/90 via-transparent to-transparent"></div>
+                    
+                    <div class="absolute bottom-0 left-0 p-8 w-full z-10 transform transition-transform duration-500 group-hover:-translate-y-4">
+                        <h3 class="font-serif text-3xl italic mb-2">The Lakeside Manor</h3>
+                        <p class="font-sans text-sm text-gray-300 mb-4 opacity-100 transition-opacity duration-300">Sleeps 8-10 • Private Dock</p>
+                        <span class="inline-block text-brand-accent text-xs uppercase tracking-widest border-b border-brand-accent pb-1">View Details</span>
+                    </div>
+                </div>
+
+                <!-- Cabin 2 -->
+                <div class="cabin-card group relative overflow-hidden cursor-pointer h-[500px] bg-gray-900 lg:mt-12">
+                    <img src="https://images.unsplash.com/photo-1542718610-a1d656d9886d?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80" alt="Whispering Pines" class="absolute inset-0 w-full h-full object-cover transition-transform duration-700 group-hover:scale-110 opacity-80">
+                    <div class="absolute inset-0 bg-gradient-to-t from-black/90 via-transparent to-transparent"></div>
+                    
+                    <div class="absolute bottom-0 left-0 p-8 w-full z-10 transform transition-transform duration-500 group-hover:-translate-y-4">
+                        <h3 class="font-serif text-3xl italic mb-2">Whispering Pines</h3>
+                        <p class="font-sans text-sm text-gray-300 mb-4 opacity-100 transition-opacity duration-300">Sleeps 4 • Forest View</p>
+                        <span class="inline-block text-brand-accent text-xs uppercase tracking-widest border-b border-brand-accent pb-1">View Details</span>
+                    </div>
+                </div>
+
+                <!-- Cabin 3 -->
+                <div class="cabin-card group relative overflow-hidden cursor-pointer h-[500px] bg-gray-900">
+                    <img src="https://images.unsplash.com/photo-1483304528321-0674f0040030?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80" alt="The Honeymoon Cottage" class="absolute inset-0 w-full h-full object-cover transition-transform duration-700 group-hover:scale-110 opacity-80">
+                    <div class="absolute inset-0 bg-gradient-to-t from-black/90 via-transparent to-transparent"></div>
+                    
+                    <div class="absolute bottom-0 left-0 p-8 w-full z-10 transform transition-transform duration-500 group-hover:-translate-y-4">
+                        <h3 class="font-serif text-3xl italic mb-2">The Hideaway</h3>
+                        <p class="font-sans text-sm text-gray-300 mb-4 opacity-100 transition-opacity duration-300">Sleeps 2 • Hot Tub</p>
+                        <span class="inline-block text-brand-accent text-xs uppercase tracking-widest border-b border-brand-accent pb-1">View Details</span>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="text-center mt-16">
+                <a href="#" class="inline-block bg-brand-accent text-brand-dark px-10 py-4 font-sans text-xs uppercase tracking-widest hover:bg-white transition-colors duration-300">
+                    Browse All Cabins
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <!-- SECTION 3: COMFORT & CONVENIENCE -->
+    <section id="comfort" class="py-24 bg-white relative">
+        <div class="container mx-auto px-6">
+            <div class="flex flex-col-reverse lg:flex-row items-center gap-16">
+                 <!-- Image Grid -->
+                 <div class="lg:w-1/2 grid grid-cols-2 gap-4 comfort-images">
+                    <img src="https://images.unsplash.com/photo-1556910103-1c02745a30bf?ixlib=rb-4.0.3&auto=format&fit=crop&w=600&q=80" class="w-full h-64 object-cover rounded-sm translate-y-8">
+                    <img src="https://images.unsplash.com/photo-1616486338812-3dadae4b4f9d?ixlib=rb-4.0.3&auto=format&fit=crop&w=600&q=80" class="w-full h-64 object-cover rounded-sm">
+                </div>
+
+                <div class="lg:w-1/2">
+                    <p class="font-sans text-xs uppercase tracking-[0.3em] text-brand-primary mb-3">Amenities</p>
+                    <h2 class="font-serif text-5xl text-brand-dark mb-8">Comfort & Convenience</h2>
+                    <p class="font-sans text-gray-600 mb-10 leading-relaxed">
+                        We believe rustic doesn't mean roughing it. Every East Pointe cabin is equipped with modern amenities to ensure your stay is as comfortable as it is memorable.
+                    </p>
+
+                    <div class="grid grid-cols-2 gap-8">
+                        <div class="flex flex-col gap-3">
+                            <i data-lucide="wifi" class="text-brand-accent w-6 h-6"></i>
+                            <h4 class="font-serif text-xl text-brand-dark">High-Speed WiFi</h4>
+                            <p class="text-sm text-gray-500 font-sans">Stay connected (if you want to).</p>
+                        </div>
+                        <div class="flex flex-col gap-3">
+                            <i data-lucide="coffee" class="text-brand-accent w-6 h-6"></i>
+                            <h4 class="font-serif text-xl text-brand-dark">Fully Stocked Kitchens</h4>
+                            <p class="text-sm text-gray-500 font-sans">Cook up a family feast.</p>
+                        </div>
+                        <div class="flex flex-col gap-3">
+                            <i data-lucide="flame" class="text-brand-accent w-6 h-6"></i>
+                            <h4 class="font-serif text-xl text-brand-dark">Fireplaces & Pits</h4>
+                            <p class="text-sm text-gray-500 font-sans">Cozy evenings guaranteed.</p>
+                        </div>
+                        <div class="flex flex-col gap-3">
+                            <i data-lucide="dog" class="text-brand-accent w-6 h-6"></i>
+                            <h4 class="font-serif text-xl text-brand-dark">Pet Friendly</h4>
+                            <p class="text-sm text-gray-500 font-sans">Bring the whole family.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- SECTION 4: GATHER & CONNECT -->
+    <section id="gather" class="py-32 relative bg-fixed bg-cover bg-center" style="background-image: url('https://images.unsplash.com/photo-1526336179256-1347bdb255ee?ixlib=rb-4.0.3&auto=format&fit=crop&w=2000&q=80');">
+        <div class="absolute inset-0 bg-brand-dark/60"></div>
+        <div class="container mx-auto px-6 relative z-10 text-center">
+            <h2 class="font-serif text-5xl md:text-7xl text-white mb-8 italic">Gather & Connect</h2>
+            <p class="font-sans text-brand-light/90 text-lg max-w-2xl mx-auto mb-10 leading-relaxed">
+                Life happens around the fire. Whether it's a family reunion, a corporate retreat, or just old friends catching up, East Pointe provides the spaces to make it happen.
+            </p>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6 max-w-4xl mx-auto mt-12">
+                <div class="bg-white/10 backdrop-blur-sm p-8 border border-white/20 hover:bg-white/20 transition-colors">
+                    <h3 class="font-serif text-2xl text-brand-accent mb-2">The Clubhouse</h3>
+                    <p class="text-white font-sans text-sm">Large dining area & game room.</p>
+                </div>
+                <div class="bg-white/10 backdrop-blur-sm p-8 border border-white/20 hover:bg-white/20 transition-colors">
+                    <h3 class="font-serif text-2xl text-brand-accent mb-2">Community Fire Pit</h3>
+                    <p class="text-white font-sans text-sm">S'mores under the stars.</p>
+                </div>
+                <div class="bg-white/10 backdrop-blur-sm p-8 border border-white/20 hover:bg-white/20 transition-colors">
+                    <h3 class="font-serif text-2xl text-brand-accent mb-2">Private Pavilion</h3>
+                    <p class="text-white font-sans text-sm">Perfect for outdoor events.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- SECTION 5: BEYOND THE CABIN -->
+    <section id="beyond" class="py-24 bg-brand-light">
+        <div class="container mx-auto px-6">
+            <div class="flex flex-col lg:flex-row items-center gap-12">
+                <div class="lg:w-1/2">
+                     <p class="font-sans text-xs uppercase tracking-[0.3em] text-brand-primary mb-3">Activities</p>
+                    <h2 class="font-serif text-5xl text-brand-dark mb-6">Beyond the Cabin</h2>
+                    <p class="font-sans text-gray-600 mb-8">
+                        Experience the Excitement of Rustic Escape! Step outside your door and immerse yourself in nature.
+                    </p>
+                    
+                    <ul class="space-y-6">
+                        <li class="flex items-start">
+                            <span class="text-brand-accent text-2xl mr-4 font-serif italic">01.</span>
+                            <div>
+                                <h4 class="font-bold text-brand-dark font-serif text-lg">Lake Lafayette Boating</h4>
+                                <p class="text-sm text-gray-500 mt-1">Rent a pontoon or bring your own kayak.</p>
+                            </div>
+                        </li>
+                        <li class="flex items-start">
+                            <span class="text-brand-accent text-2xl mr-4 font-serif italic">02.</span>
+                            <div>
+                                <h4 class="font-bold text-brand-dark font-serif text-lg">Hiking Trails</h4>
+                                <p class="text-sm text-gray-500 mt-1">Miles of marked trails through old-growth forest.</p>
+                            </div>
+                        </li>
+                        <li class="flex items-start">
+                            <span class="text-brand-accent text-2xl mr-4 font-serif italic">03.</span>
+                            <div>
+                                <h4 class="font-bold text-brand-dark font-serif text-lg">Fishing</h4>
+                                <p class="text-sm text-gray-500 mt-1">Bass, Crappie, and Catfish abound.</p>
+                            </div>
+                        </li>
+                    </ul>
+                </div>
+                <div class="lg:w-1/2 h-[500px] w-full relative group overflow-hidden">
+                    <img src="https://images.unsplash.com/photo-1544551763-46a013bb70d5?ixlib=rb-4.0.3&auto=format&fit=crop&w=1000&q=80" class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105" alt="Lake Activity">
+                    <div class="absolute bottom-6 right-6 bg-white p-4 max-w-xs shadow-lg">
+                        <p class="font-serif italic text-brand-dark text-xl">"The clearest way into the Universe is through a forest wilderness."</p>
+                        <p class="text-xs text-gray-500 mt-2 text-right">— John Muir</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- SECTION 6: BECOME FAMILY & CONTACT -->
+    <section id="family" class="py-24 bg-brand-dark text-brand-light relative overflow-hidden">
+        <!-- Decoration -->
+        <div class="absolute top-0 right-0 -mr-20 -mt-20 w-96 h-96 border border-brand-accent/10 rounded-full"></div>
+        <div class="absolute bottom-0 left-0 -ml-20 -mb-20 w-64 h-64 border border-brand-accent/10 rounded-full"></div>
+
+        <div class="container mx-auto px-6 relative z-10">
+            <div class="grid lg:grid-cols-2 gap-16">
+                <!-- Become Family -->
+                <div>
+                    <h2 class="font-serif text-5xl mb-6">Become Family</h2>
+                    <p class="font-sans text-gray-400 mb-8 leading-relaxed">
+                        Join our newsletter to receive exclusive offers, seasonal updates, and a first look at our newest cabins. We treat our guests like family.
+                    </p>
+                    
+                    <form class="space-y-4 max-w-md">
+                        <div>
+                            <input type="email" placeholder="Your Email Address" class="w-full bg-transparent border-b border-gray-600 py-3 focus:outline-none focus:border-brand-accent text-brand-light placeholder-gray-500 font-sans">
+                        </div>
+                        <button type="submit" class="mt-4 px-8 py-3 bg-brand-accent text-brand-dark font-sans text-xs uppercase tracking-widest hover:bg-white transition-colors">
+                            Subscribe
+                        </button>
+                    </form>
+                </div>
+
+                <!-- Contact Info -->
+                <div class="bg-gray-900 p-10 lg:translate-y-12 shadow-2xl border-t-4 border-brand-accent">
+                    <h3 class="font-serif text-3xl mb-6 italic">Come See Us</h3>
+                    <p class="font-sans text-gray-400 mb-6">
+                        Visit our offices to explore our stunning lakeside cabins! Experience the serene surroundings firsthand and discover your perfect getaway. We look forward to welcoming you!
+                    </p>
+                    
+                    <div class="space-y-4 font-sans text-sm">
+                        <div class="flex items-start">
+                            <i data-lucide="map-pin" class="text-brand-accent w-5 h-5 mr-4 mt-1"></i>
+                            <div>
+                                <p class="text-white font-bold uppercase tracking-wide">Address</p>
+                                <p class="text-gray-400">1680 Hawthorne, Odessa, MO 64076</p>
+                            </div>
+                        </div>
+                        <div class="flex items-start">
+                            <i data-lucide="clock" class="text-brand-accent w-5 h-5 mr-4 mt-1"></i>
+                            <div>
+                                <p class="text-white font-bold uppercase tracking-wide">Hours</p>
+                                <p class="text-gray-400">We are open year round!</p>
+                            </div>
+                        </div>
+                        <div class="flex items-start">
+                            <i data-lucide="phone" class="text-brand-accent w-5 h-5 mr-4 mt-1"></i>
+                            <div>
+                                <p class="text-white font-bold uppercase tracking-wide">Contact</p>
+                                <p class="text-gray-400">(555) 123-4567</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- FOOTER -->
+    <footer class="bg-black py-10 text-center text-gray-500 font-sans text-xs tracking-wider">
+        <div class="container mx-auto px-6">
+            <div class="flex flex-col md:flex-row justify-between items-center">
+                <p>&copy; 2024 East Pointe. All Rights Reserved.</p>
+                <div class="flex space-x-6 mt-4 md:mt-0">
+                    <a href="#" class="hover:text-brand-accent transition-colors">Instagram</a>
+                    <a href="#" class="hover:text-brand-accent transition-colors">Facebook</a>
+                    <a href="#" class="hover:text-brand-accent transition-colors">Airbnb</a>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- GSAP Scripts -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollTrigger.min.js"></script>
+
+    <script>
+        // Initialize Icons
+        lucide.createIcons();
+
+        // Loader Logic
+        window.addEventListener('load', () => {
+            const loader = document.getElementById('loader');
+            setTimeout(() => {
+                loader.style.opacity = '0';
+                setTimeout(() => {
+                    loader.style.display = 'none';
+                    initAnimations();
+                }, 500);
+            }, 1500);
+        });
+
+        // Navigation Background Change on Scroll
+        const navbar = document.getElementById('navbar');
+        window.addEventListener('scroll', () => {
+            if (window.scrollY > 50) {
+                navbar.classList.add('bg-brand-dark/95', 'backdrop-blur-sm', 'py-4', 'shadow-md');
+                navbar.classList.remove('bg-transparent', 'py-6');
+            } else {
+                navbar.classList.add('bg-transparent', 'py-6');
+                navbar.classList.remove('bg-brand-dark/95', 'backdrop-blur-sm', 'py-4', 'shadow-md');
+            }
+        });
+
+        // Mobile Menu Toggle
+        const btn = document.getElementById('mobile-menu-btn');
+        const menu = document.getElementById('mobile-menu');
+        const links = document.querySelectorAll('.mobile-link');
+        let isMenuOpen = false;
+
+        btn.addEventListener('click', () => {
+            isMenuOpen = !isMenuOpen;
+            if (isMenuOpen) {
+                menu.classList.remove('translate-x-full');
+            } else {
+                menu.classList.add('translate-x-full');
+            }
+        });
+
+        links.forEach(link => {
+            link.addEventListener('click', () => {
+                isMenuOpen = false;
+                menu.classList.add('translate-x-full');
+            });
+        });
+
+        // GSAP Animations
+        function initAnimations() {
+            gsap.registerPlugin(ScrollTrigger);
+
+            // Hero Animation Sequence
+            const tl = gsap.timeline();
+            tl.from(".hero-anim", {
+                y: 50,
+                opacity: 0,
+                duration: 1,
+                stagger: 0.2,
+                ease: "power3.out"
+            });
+
+            // Intro Section
+            gsap.to(".intro-text", {
+                scrollTrigger: {
+                    trigger: "#intro",
+                    start: "top 70%",
+                },
+                opacity: 1,
+                duration: 1,
+                x: 0,
+                ease: "power2.out"
+            });
+
+            gsap.to(".intro-image", {
+                scrollTrigger: {
+                    trigger: "#intro",
+                    start: "top 70%",
+                },
+                opacity: 1,
+                y: 0,
+                duration: 1.2,
+                delay: 0.2,
+                ease: "power2.out"
+            });
+
+            // Cabin Cards Stagger
+            gsap.from(".cabin-card", {
+                scrollTrigger: {
+                    trigger: "#collection",
+                    start: "top 75%",
+                },
+                y: 100,
+                opacity: 0,
+                duration: 0.8,
+                stagger: 0.2,
+                ease: "power2.out"
+            });
+
+            // Comfort Images
+            gsap.from(".comfort-images img", {
+                scrollTrigger: {
+                    trigger: "#comfort",
+                    start: "top 70%",
+                },
+                scale: 0.8,
+                opacity: 0,
+                duration: 1,
+                stagger: 0.2,
+                ease: "power2.out"
+            });
+
+            // Section Headers Reveal
+            gsap.utils.toArray('.section-header').forEach(header => {
+                gsap.from(header, {
+                    scrollTrigger: {
+                        trigger: header,
+                        start: "top 80%",
+                    },
+                    y: 30,
+                    opacity: 0,
+                    duration: 1,
+                    ease: "power2.out"
+                });
+            });
+        }
+    </script>
+</body>
+</html>
